@@ -1,0 +1,24 @@
+{
+  "skill": "competitor-release-tracker",
+  "run_date": "2026-05-05",
+  "rows": [
+    {
+      "competitor": "Zerodha",
+      "feature_name": "FDs on Coin",
+      "description": "**What:** Fixed deposits launched on Coin via Blostem partnership.\n**Targeted at:** existing Coin MF investors looking for short-term parking.\n**Solves:** previously had to leave Zerodha to access FDs.\n**Third-party:** Blostem (FD aggregator).\n**Distribution:** GA, all Coin users.",
+      "release_date": "2026-04-09",
+      "source_url": "https://zerodha.com/z-connect/featured/fds-on-coin",
+      "source_type": "official_blog",
+      "is_upcoming": false
+    },
+    {
+      "competitor": "Sahi",
+      "feature_name": "Series B funding ($33M)",
+      "description": "**What:** Sahi raises $33M Series B led by Accel Growth at ~$200M valuation.\n**Strategic signal:** First major funding for Sahi since launch — confirms VC bet on chart-first trader segment.",
+      "release_date": "2026-04-29",
+      "source_url": "https://example.com/sahi-series-b",
+      "source_type": "press_release",
+      "is_upcoming": false
+    }
+  ]
+}

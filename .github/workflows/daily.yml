@@ -1,0 +1,39 @@
+# GitHub Actions fallback / co-runner.
+#
+# Use this if you want the upload half to run on GitHub Actions instead of
+# (or in addition to) routine. It assumes routine has already produced the
+# skill output and committed/pushed runs/<skill>/<date>.md to the repo,
+# OR that you're invoking this workflow with the run files attached.
+#
+# Required secrets in the GitHub repo:
+#   SUPABASE_URL          — https://<ref>.supabase.co
+#   SUPABASE_SECRET_KEY   — the secret key (full DB access)
+
+name: daily-upload
+
+on:
+  schedule:
+    # 21:30 IST = 16:00 UTC. Slightly after the 21:00 routine run so files
+    # have time to land.
+    - cron: "0 16 * * *"
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Upload skill runs to Supabase
+        env:
+          SUPABASE_URL:        ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          RUN_ENV:             github-actions
+        run: python scripts/run_all.py

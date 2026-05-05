@@ -1,0 +1,29 @@
+{
+  "skill": "competitor-feature-breakdown",
+  "run_date": "2026-05-05",
+  "feature": "watchlist",
+  "rows": [
+    {
+      "feature": "watchlist",
+      "company": "Upstox",
+      "mechanics_timeline": [
+        {
+          "date": "2026-05-05",
+          "entry": "Up to 50 watchlists × 50 stocks each. Search-to-add via universal search bar. Sorting by name, LTP, % change, exchange. Drag-to-reorder. Synced across web, mobile, and Pro Web. In-house infrastructure."
+        }
+      ],
+      "uniqueness": "Mid-pack on capacity. Cross-surface sync (app + web + Pro Web) is solid. Currently lacks shareable lists, bulk import, custom groups."
+    },
+    {
+      "feature": "watchlist",
+      "company": "Zerodha",
+      "mechanics_timeline": [
+        {
+          "date": "2026-05-05",
+          "entry": "Kite Web: 25 watchlists × 250 instruments each. Custom Groups feature lets users create sub-folders within a single watchlist. Tap-to-add from search. Sorting by 5 criteria. Drag-to-reorder. Price alerts via in-app + email."
+        }
+      ],
+      "uniqueness": "Custom Groups with collapse/expand and color coding is genuinely differentiated."
+    }
+  ]
+}

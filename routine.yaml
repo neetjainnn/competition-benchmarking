@@ -1,0 +1,105 @@
+# routine.yaml — config for the routine runtime.
+#
+# This file tells routine what to do every night at 9pm IST.
+# Routine handles invoking Claude on the skills (it ships its own LLM,
+# so no API key needed). After the LLM produces output, routine writes
+# the output to runs/<skill>/<YYYY-MM-DD>.md and then runs the upload step.
+#
+# Adjust the schedule expression to match your routine deployment's syntax
+# if it differs. The pattern below assumes a cron-style trigger.
+
+name: competition-benchmarking
+description: >
+  Daily competitive intelligence sweep across 19 Indian retail brokers + Upstox.
+  Generates fresh release tracker, feature breakdown, and user sentiment data,
+  then uploads to Supabase.
+
+schedule:
+  cron: "0 21 * * *"        # 21:00 every day
+  timezone: "Asia/Kolkata"
+
+env:
+  # routine should inject these at runtime from its secret store —
+  # do NOT put real values in this file.
+  - SUPABASE_URL
+  - SUPABASE_SECRET_KEY
+  - RUN_ENV
+
+# Each step runs in order. If any LLM step fails, the upload for that skill
+# is skipped, but the others still run.
+steps:
+
+  - name: release-tracker
+    type: skill
+    skill: competitor-release-tracker
+    skill_dir: skills/competitor-release-tracker
+    prompt: |
+      Run the competitor-release-tracker skill end to end with the default
+      30-day window. Cover all 19 competitors with equal depth. Produce both
+      the markdown table and the JSON output block. Today is {{date}}.
+    output_path: runs/competitor-release-tracker/{{date}}.md
+
+  - name: feature-breakdown-rotator
+    type: skill
+    skill: competitor-feature-breakdown
+    skill_dir: skills/competitor-feature-breakdown
+    # Rotate features across days so we cover the canonical 17 over a few weeks.
+    feature_rotation:
+      - watchlist
+      - search
+      - screeners
+      - api-trading
+      - algo-trading
+      - advisory
+      - mtf
+      - us-stocks
+      - insurance
+      - uplearn
+      - strategy-builder
+      - scalper
+      - orders-page
+      - holding-page
+      - funds-page
+      - homepage
+      - genai
+    prompt: |
+      Run the competitor-feature-breakdown skill on the feature: {{feature}}.
+      Cover all 19 competitors plus Upstox. Produce the markdown table and
+      the JSON output block. Today is {{date}}.
+    output_path: runs/competitor-feature-breakdown/{{date}}.md
+
+  - name: sentiment-rotator
+    type: skill
+    skill: competitor-user-sentiment
+    skill_dir: skills/competitor-user-sentiment
+    # Same rotation as feature-breakdown — sentiment for the same feature
+    # gets captured the same day, so trends are aligned.
+    feature_rotation:
+      - watchlist
+      - search
+      - screeners
+      - api-trading
+      - algo-trading
+      - advisory
+      - mtf
+      - us-stocks
+      - insurance
+      - uplearn
+      - strategy-builder
+      - scalper
+      - orders-page
+      - holding-page
+      - funds-page
+      - homepage
+      - genai
+    prompt: |
+      Run the competitor-user-sentiment skill for the feature: {{feature}}.
+      Pull from app store reviews, Reddit, broker forums, X, and YouTube
+      comments in the last 90 days. Produce the markdown table and the JSON
+      output block. Today is {{date}}.
+    output_path: runs/competitor-user-sentiment/{{date}}.md
+
+  # After all skills produce their output, push everything to Supabase.
+  - name: upload
+    type: shell
+    command: python scripts/run_all.py
